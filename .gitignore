@@ -1,0 +1,17 @@
+# Python önbellek dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Sanal ortamlar (Virtual Environments)
+venv/
+env/
+.venv/
+
+# IDE ayarları (PyCharm & VS Code)
+.idea/
+.vscode/
+
+# İşletim sistemi gereksiz dosyaları
+.DS_Store
+Thumbs.db
