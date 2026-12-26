@@ -1,6 +1,6 @@
 # ✈️ Single Object Tracking (SOT) Arena — Classical Tracking & Response Map Lab
 
-[![Streamlit App](https://streamlit.io)](https://f16-sot-arena.streamlit.app)
+🔗 **[Canlı Demo (Streamlit Cloud)](https://f16-sot-arena.streamlit.app)**
 
 
 
