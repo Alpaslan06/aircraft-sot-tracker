@@ -1,6 +1,9 @@
 # ✈️ Single Object Tracking (SOT) Arena — Classical Tracking & Response Map Lab
 
-[![Streamlit App](https://streamlit.io)](https://streamlit.app)
+[![Streamlit App](https://streamlit.io)](https://f16-sot-arena.streamlit.app)
+
+
+
 
 Bu proje, derin öğrenme (Deep Learning) tabanlı nesne dedektörleri olmadan klasik bilgisayarlı görü algoritmalarının (**Template Matching, MOSSE, KCF, CSRT**) yüksek hızlı, ölçeği hızla değişen ve agresif manevralar yapan bir hava hedefi (**Solotürk F-16 Kobra Manevrası**) üzerindeki davranışlarını analiz etmek amacıyla geliştirilmiştir.
 
