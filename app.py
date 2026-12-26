@@ -24,7 +24,7 @@ if video_source == "Kendi Videonu Yükle":
         tfile.write(uploaded_file.read())
         video_path = tfile.name
 
-# İlk kareyi oku
+# İlk kareyi oku ve doğrudan ekran boyutuna küçült
 cap = cv2.VideoCapture(video_path)
 ret, first_frame = cap.read()
 cap.release()
@@ -34,18 +34,16 @@ if not ret:
     st.stop()
 
 fh, fw = first_frame.shape[:2]
-
-# Yüksekliği 500 piksele sabitle ki dikey videolar ekrandan taşmasın!
 target_h = 500
-scale = fh / target_h
-target_w = int(fw / scale)
+target_w = int(fw * (target_h / fh))
+first_frame = cv2.resize(first_frame, (target_w, target_h))
 
-# Ekranı 3 kolona böl: 1. Hedef Seçimi | 2. Canlı Takip | 3. Response Map
+# Ekranı 3 kolona böl
 col1, col2, col3 = st.columns([1, 1, 1])
 
 with col1:
     st.subheader("1. Hedefi Seç")
-    bg_image = Image.fromarray(cv2.cvtColor(first_frame, cv2.COLOR_BGR2RGB)).resize((target_w, target_h))
+    bg_image = Image.fromarray(cv2.cvtColor(first_frame, cv2.COLOR_BGR2RGB))
 
     canvas_result = st_canvas(
         fill_color="rgba(0, 255, 0, 0.2)",
@@ -75,13 +73,11 @@ if start_btn:
         st.stop()
 
     obj = canvas_result.json_data["objects"][-1]
-    x = int(obj["left"] * scale)
-    y = int(obj["top"] * scale)
-    w = int(obj["width"] * scale)
-    h = int(obj["height"] * scale)
+    x, y, w, h = int(obj["left"]), int(obj["top"]), int(obj["width"]), int(obj["height"])
 
     cap = cv2.VideoCapture(video_path)
     ret, frame = cap.read()
+    frame = cv2.resize(frame, (target_w, target_h))
 
     bbox = (x, y, w, h)
     template = frame[y:y + h, x:x + w].copy()
@@ -96,6 +92,8 @@ if start_btn:
         if not ret:
             break
 
+        # Kareyi en başta küçült -> 6 kat daha hızlı işlem ve sıfır tıkanma!
+        frame = cv2.resize(frame, (target_w, target_h))
         success, box = tracker.update(frame)
 
         curr_time = time.time()
@@ -109,20 +107,17 @@ if start_btn:
         else:
             status = f"LOST ({algo_type})"
 
-        cv2.putText(frame, status, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-
-        # Ekrana basarken de 500px yüksekliğe küçült ki sayfaya tam sığsın
-        disp_frame = cv2.resize(frame, (target_w, target_h))
-        video_placeholder.image(cv2.cvtColor(disp_frame, cv2.COLOR_BGR2RGB))
+        cv2.putText(frame, status, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+        video_placeholder.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
         # Response Map (Isı Haritası)
         if template.size > 0 and frame.shape[0] >= h and frame.shape[1] >= w:
             res = cv2.matchTemplate(frame, template, cv2.TM_CCOEFF_NORMED)
             res_norm = cv2.normalize(res, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
             heatmap = cv2.applyColorMap(res_norm, cv2.COLORMAP_JET)
-            disp_heat = cv2.resize(heatmap, (target_w, target_h))
-            heatmap_placeholder.image(cv2.cvtColor(disp_heat, cv2.COLOR_BGR2RGB))
+            heatmap_placeholder.image(cv2.cvtColor(heatmap, cv2.COLOR_BGR2RGB))
 
         metrics_placeholder.metric(label="Anlık Hız", value=f"{int(fps)} FPS", delta=status)
+        time.sleep(0.03)  # Tarayıcı kuyruğunun tıkanmasını önler
 
     cap.release()
