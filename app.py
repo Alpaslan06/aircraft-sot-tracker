@@ -7,7 +7,7 @@ import imageio
 import tempfile
 import time
 import config
-from tracker import create_tracker
+from tracker_engine import create_tracker
 
 st.set_page_config(page_title="Aircraft Tracking Arena", layout="wide")
 st.title("✈️ Single Object Tracking (SOT) Arena")
